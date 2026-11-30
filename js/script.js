@@ -24,15 +24,19 @@
     link.addEventListener("click",function(event){
       event.preventDefault();
       var destination=link.getAttribute("data-map-destination");
-      var encoded=encodeURIComponent(destination);
+      // exact coordinates (when provided) are far more accurate than searching by name
+      var lat=link.getAttribute("data-lat"),lng=link.getAttribute("data-lng");
+      var target=(lat&&lng)?lat+","+lng:destination;
+      var encoded=encodeURIComponent(target),label=encodeURIComponent(destination);
       var isApple=/iPhone|iPad|iPod/i.test(navigator.userAgent) ||
         (navigator.platform==="MacIntel" && navigator.maxTouchPoints>1);
       var url=isApple
-        ? "https://maps.apple.com/?daddr="+encoded+"&q="+encoded
+        ? "https://maps.apple.com/?daddr="+encoded+"&dirflg=d&q="+label
         : "https://www.google.com/maps/dir/?api=1&destination="+encoded;
       window.open(url,"_blank","noopener");
     });
   });
+  
   var t=new Date("2027-01-21T10:00:00+08:00").getTime(),ids=["d","h","m","s"].map(function(i){return document.getElementById(i)});
   function tick(){var x=Math.max(0,t-Date.now()),v=[Math.floor(x/864e5),Math.floor(x/36e5)%24,Math.floor(x/6e4)%60,Math.floor(x/1e3)%60];v.forEach(function(n,i){ids[i].textContent=n})}
   tick();setInterval(tick,1000);
